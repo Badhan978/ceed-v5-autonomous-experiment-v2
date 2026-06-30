@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>V5 完全自走実験 — PDCA 記録 / 実験チャーター</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --paper:#ffffff; --ink:#172033; --muted:#667085; --line:#dfe5ef;
+    --green:#0f9f6e; --green-bg:#eafaf3;
+    --blue:#2563eb;  --blue-bg:#eef4ff;
+    --orange:#d97706;--orange-bg:#fff7ed;
+    --purple:#7c3aed;--purple-bg:#f4efff;
+    --red:#dc2626;   --red-bg:#fff1f2;
+    --slate:#334155; --slate-bg:#eef2f7;
+    --shadow:0 18px 50px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65; padding:28px 18px 72px;
+  }
+  .wrap{max-width:1220px;margin:0 auto}
+  header.hero{
+    background:linear-gradient(135deg,#0f172a,#17375e 54%,#0f766e);
+    color:#fff; border-radius:18px; padding:30px 34px; box-shadow:var(--shadow); margin-bottom:22px;
+  }
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#a7f3d0;font-weight:800}
+  h1{margin:8px 0 8px;font-size:32px;line-height:1.22}
+  .lead{max-width:960px;color:#dbeafe;font-size:15px;margin:0}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .pill{display:inline-flex;align-items:center;min-height:28px;padding:4px 11px;border-radius:999px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);font-size:12px;font-weight:800;color:#fff}
+  .pill.ok{background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.5);color:#a7f3d0}
+  section{background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:22px 24px;margin:16px 0;box-shadow:0 8px 24px rgba(16,24,40,.04)}
+  .section-title{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .section-title .mark{width:12px;height:12px;border-radius:4px;background:var(--green)}
+  h2{margin:0;font-size:20px;line-height:1.3}
+  h3{margin:0 0 7px;font-size:15px;line-height:1.35}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .sub{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+
+  /* Thesis + KPI summary */
+  .summary{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:stretch}
+  .thesis{border-radius:14px;padding:18px 20px;background:var(--green-bg);border:1px solid #bdebd6}
+  .thesis .label{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .thesis .text{font-size:21px;line-height:1.45;font-weight:800}
+  .targets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .target{border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:#fbfcff}
+  .target .date{font-size:12px;color:var(--muted);font-weight:800}
+  .target .num{font-size:26px;font-weight:900;line-height:1.15;margin:5px 0}
+  .target .note{font-size:12px;color:var(--muted)}
+
+  /* Generic colored cards grid */
+  .cards{display:grid;gap:13px}
+  .cards.c3{grid-template-columns:repeat(3,1fr)}
+  .cards.c2{grid-template-columns:1fr 1fr}
+  .card{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:#fff}
+  .card .label{display:inline-block;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-bottom:8px}
+  .card ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:#344054}
+  .card li{margin:5px 0}
+  .card.green .label{background:var(--green-bg);color:var(--green)}
+  .card.blue .label{background:var(--blue-bg);color:var(--blue)}
+  .card.purple .label{background:var(--purple-bg);color:var(--purple)}
+  .card.orange .label{background:var(--orange-bg);color:var(--orange)}
+  .card.red .label{background:var(--red-bg);color:var(--red)}
+  .card.slate .label{background:var(--slate-bg);color:var(--slate)}
+
+  /* Tier strip */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .tier{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:#fbfcff;position:relative;overflow:hidden}
+  .tier:before{content:"";position:absolute;top:0;left:0;right:0;height:5px}
+  .tier.floor:before{background:var(--muted)}
+  .tier.target:before{background:var(--green)}
+  .tier.stretch:before{background:var(--blue)}
+  .tier .t{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tier .v{font-size:15px;font-weight:800;margin:6px 0 0}
+
+  /* Offer matrix */
+  .matrix{display:grid;grid-template-columns:1fr 1fr 1.4fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px}
+  .cell{padding:11px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+  .cell:nth-child(3n){border-right:0}
+  .cell.head{background:#f8fafc;font-weight:900;color:#344054}
+  .cell.good{background:var(--green-bg)}
+  .cell.warn{background:var(--orange-bg)}
+  .cell b{font-weight:900}
+
+  /* Sector dependency map */
+  .map{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  .band{border-radius:12px;padding:12px 16px;border:1px solid var(--line);font-size:13px;display:flex;align-items:center;gap:12px}
+  .band .bt{font-weight:900;font-size:13px;white-space:nowrap}
+  .band.rule{background:var(--red-bg);border-color:#fecaca}
+  .band.rule .bt{color:var(--red)}
+  .band.strat{background:var(--slate-bg);border-color:#cbd5e1}
+  .band.strat .bt{color:var(--slate)}
+  .band.data{background:var(--purple-bg);border-color:#ddd0fb}
+  .band.data .bt{color:var(--purple)}
+  .triple{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fbfcff;font-size:12.5px;text-align:center;font-weight:800}
+  .mini.b1{border-top:4px solid var(--blue)}
+  .mini.b2{border-top:4px solid var(--green)}
+  .mini.b3{border-top:4px solid var(--orange)}
+  .vdir{text-align:center;color:#98a2b3;font-weight:900;font-size:18px;line-height:1}
+
+  /* Sector detail cards */
+  .sectors{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .scard{border:1px solid var(--line);border-radius:15px;padding:16px 17px;background:#fff;position:relative;overflow:hidden}
+  .scard:before{content:"";position:absolute;top:0;left:0;right:0;height:5px}
+  .scard.s0:before{background:var(--slate)} .scard.s1:before{background:var(--blue)}
+  .scard.s2:before{background:var(--green)} .scard.s3:before{background:var(--orange)}
+  .scard.s4:before{background:var(--purple)} .scard.s5:before{background:var(--red)}
+  .scard .htop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .scard h3{margin:0;font-size:15px}
+  .badge{font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .badge.lock{background:var(--red-bg);color:var(--red)}
+  .badge.mand{background:var(--green-bg);color:var(--green)}
+  .kv{font-size:12.5px;color:#344054;margin:7px 0 0}
+  .kv b{color:var(--ink)}
+  .kv .k{display:inline-block;font-size:10.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:6px}
+
+  /* Risk list */
+  .risks{display:grid;gap:10px}
+  .risk{display:grid;grid-template-columns:34px 1fr;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcff;align-items:start}
+  .risk .sev{width:34px;height:34px;border-radius:9px;background:var(--orange-bg);color:var(--orange);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .risk.r1 .sev{background:var(--red-bg);color:var(--red)}
+  .risk .rt{font-size:13.5px}
+  .risk .rt b{font-weight:900}
+
+  /* Setup checklist */
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-size:13px}
+  .chk .ct{font-weight:900;margin-bottom:4px}
+  .chk .owner{display:inline-block;margin-top:6px;font-size:11px;font-weight:900;color:var(--orange);background:var(--orange-bg);padding:2px 8px;border-radius:999px}
+
+  /* Timeline */
+  .log{border-left:2px solid var(--line);margin:6px 0 0 6px;padding-left:18px;display:grid;gap:11px}
+  .ev{position:relative;font-size:13px}
+  .ev:before{content:"";position:absolute;left:-25px;top:5px;width:9px;height:9px;border-radius:999px;background:var(--green);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .ev b{font-weight:900}
+
+  .callout{background:var(--blue-bg);border:1px solid #b6d4ff;border-radius:12px;padding:13px 16px;margin-top:14px;font-size:13.5px}
+  .callout b{color:var(--blue)}
+
+  footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+
+  @media(max-width:980px){
+    .summary,.cards.c3,.cards.c2,.tiers,.sectors,.triple,.checks{grid-template-columns:1fr}
+    .targets{grid-template-columns:1fr 1fr}
+    .matrix{grid-template-columns:1fr}
+    .cell:nth-child(3n){border-right:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">V5 AUTONOMOUS EXPERIMENT — CHARTER</div>
+  <h1>V5 完全自走実験 — 設計 / 判断 / サイクル記録</h1>
+  <p class="lead">
+    人間は不変の Goal（売上 / Imp 目標）だけを渡す。以降は機械的なデータ受け渡しを除きゼロ介入で、
+    AI セッションが 6 セクターの役割を横断して PDCA を自走で回す。「対照付き証明」ではなく「信号が出るか見る一発（feasibility probe）」。
+  </p>
+  <div class="meta">
+    <span class="pill ok">設計骨格 完成 — 6 セクター mandate 確定</span>
+    <span class="pill">最終更新: 2026-06-30</span>
+    <span class="pill">未発火</span>
+    <span class="pill">Team 共有用</span>
+  </div>
+</header>
+
+<!-- THESIS + KPI -->
+<section>
+  <div class="summary">
+    <div class="thesis">
+      <div class="label">Thesis</div>
+      <div class="text">Ceed は v5 を「helper tool」で終わらせない。計算力と外部データを持つ AI に設計→方向調整→Goal前進を丸ごと任せ、自走でどこまで行くかを一発で測る。</div>
+    </div>
+    <div class="targets">
+      <div class="target"><div class="date">商材</div><div class="num">タイズ</div><div class="note">メーカー転職 / A8 / 会員登録完了で発火・ラグなし。</div></div>
+      <div class="target"><div class="date">単価 → 目標</div><div class="num">¥10,000</div><div class="note">1 CV = 月間目標。volume 問題を「1ヶ月で登録1件」に最小化。</div></div>
+      <div class="target"><div class="date">観測窓</div><div class="num">1 ヶ月</div><div class="note">新規コールド IG 垢・制約フリー。</div></div>
+      <div class="target"><div class="date">最終射程</div><div class="num">¥50,000</div><div class="note">stretch。floor は上流ファネルの上向き軌跡。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section>
+  <div class="section-title"><span class="mark" style="background:var(--slate)"></span><h2>1. 仮説と背景（Why）</h2></div>
+  <p class="sub">v5 を根本から疑う。現状コア AI は自分で PDCA を回した成果を感じられておらず helper に留まっている。律速を 3 つに診断し、AI に丸投げしたらどこまで行くかを賭ける。</p>
+  <div class="cards c3" style="margin-top:14px">
+    <div class="card slate">
+      <span class="label">律速の診断</span>
+      <h3>3 つの天井</h3>
+      <ul>
+        <li>人間の中途半端な介入</li>
+        <li>動画パイプライン（Playbook）の制約</li>
+        <li>人間側の知識・ナレッジの天井</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <span class="label">賭け</span>
+      <h3>LLM が本来得意な領域へ丸投げ</h3>
+      <ul>
+        <li>設計 → 毎サイクルの方向調整 → Goal 前進を一括委譲</li>
+        <li>計算力・保有情報・外部データアクセスを活かす</li>
+      </ul>
+    </div>
+    <div class="card orange">
+      <span class="label">probe の性格</span>
+      <h3>制約フリー・最小スキャフォールド</h3>
+      <ul>
+        <li>新規コールド垢で「信号が出るか」の一発</li>
+        <li>対照比較したくなったら別途 control が要る</li>
+        <li>#2/#3 は仕様化しない＝Playbook 制約を再建しない</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- GOAL SPEC / OFFER -->
+<section>
+  <div class="section-title"><span class="mark" style="background:var(--green)"></span><h2>2. 凍結した Goal spec（D1 locked: 2026-06-30）</h2></div>
+  <p class="sub">採用 = タイズ。成果条件が純粋な上流発火（会員登録完了時点）で GEO / 年齢 / 連絡確認 / 経験の縛りが一切ない唯一のオファー。最も forgiving。</p>
+  <div class="matrix" style="margin-top:14px">
+    <div class="cell head">オファー</div>
+    <div class="cell head">条件</div>
+    <div class="cell head">判定理由</div>
+
+    <div class="cell good"><b>タイズ ¥10,000</b><br>採用</div>
+    <div class="cell good">会員登録完了で発火・ラグなし・縛りなし</div>
+    <div class="cell good">1 CV = 目標。volume 問題を最小化。弱点は TAM がものづくり志望寄り（が、コールド垢は1ニッチ深張りが有利）</div>
+
+    <div class="cell">ANNA ¥7,500</div>
+    <div class="cell warn">登録後30日以内に連絡が取れた時点</div>
+    <div class="cell warn">最大30日ラグ + 連絡不通否認 + GEO/年齢縛り</div>
+
+    <div class="cell">レバテック ¥10,000</div>
+    <div class="cell warn">現役IT / 未経験除外</div>
+    <div class="cell warn">TAM 狭、cookie 計上が脆い</div>
+
+    <div class="cell">ワンキャリア ¥3,000</div>
+    <div class="cell warn">正社員経験必須</div>
+    <div class="cell warn">約4 CV 必要。クリーンだが最広 TAM の対抗馬</div>
+  </div>
+  <div class="callout"><b>学び（一般則）:</b> 人材紹介は payout ラベルが「会員登録」でも成果条件に連絡 / 実施依存が隠れる。<b>発火点は payout 文字列でなく成果条件で読む。</b></div>
+</section>
+
+<!-- METRICS -->
+<section>
+  <div class="section-title"><span class="mark" style="background:var(--blue)"></span><h2>3. 測り方（指標構造）</h2></div>
+  <p class="sub">主指標 = 上流ファネル軌跡（reach → クリック → 会員登録）。コールド1ヶ月の売上は volume 枯れ + 初速ノイズに支配され自走 PDCA の質を測れないため、売上は pass/fail にしない。</p>
+  <div class="tiers" style="margin-top:14px">
+    <div class="tier floor"><div class="t">Floor</div><div class="v">ファネル成立 + クリック/CV 軌跡が上向き</div><p class="sub">自走の質が出ているかの最低ライン。</p></div>
+    <div class="tier target"><div class="t">Target</div><div class="v">¥10,000（1 CV）</div><p class="sub">directional・月次チェック。未達＝即「自走失敗」としない。</p></div>
+    <div class="tier stretch"><div class="t">Stretch</div><div class="v">最終 ¥50,000 への射程が見える</div><p class="sub">scale 判定の入口。</p></div>
+  </div>
+</section>
+
+<!-- 6 SECTOR MODEL -->
+<section>
+  <div class="section-title"><span class="mark" style="background:var(--purple)"></span><h2>4. システム構成 — 6 セクターモデル</h2></div>
+  <p class="sub">Session は毎発火でこの 6 セクターを役割として横断し PDCA を回す。<b>#5・#4 はハード確定（人間所有）／ #0–#3 は mandate（役割・入力・出力・guardrail のみ、中身は AI に委ねる）。</b></p>
+
+  <div class="map">
+    <div class="band rule"><span class="bt">#5 制約・ルール</span><span class="muted">絶対の枠 — 全セクターを拘束</span></div>
+    <div class="vdir">↓</div>
+    <div class="band strat"><span class="bt">#0 全体戦略</span><span class="muted">統括・絶対効力 — #1–#3 の指針を決める</span></div>
+    <div class="triple">
+      <div class="mini b1">#1 アカウント戦略</div>
+      <div class="mini b2">#2 集客コンテンツ生成</div>
+      <div class="mini b3">#3 アフィ送客コンテンツ生成</div>
+    </div>
+    <div class="vdir">↑</div>
+    <div class="band data"><span class="bt">#4 データ分析</span><span class="muted">#0–#3 へデータ供給 + eval を DB に書き戻す（自走メモリ）</span></div>
+  </div>
+
+  <div class="sectors">
+    <div class="scard s0">
+      <div class="htop"><h3>#0 全体戦略（統括 / 絶対効力）</h3><span class="badge mand">mandate 確定</span></div>
+      <p class="kv"><span class="k">権限</span>Session 内最上位。#1–#3 へ絶対。ただし #5 に従う。</p>
+      <p class="kv"><span class="k">入力</span>Goal spec / 口座×日サマリ（視聴層属性）/ 投稿 eval 集約 / 手動 CV ドロップ / 前サイクル台帳</p>
+      <p class="kv"><span class="k">問い</span>①Goal に対しどこ?上流信号は伸びてるか ②得た視聴層は誰、狙いと合うか ③アフィは刺さってるか・層/訴求どちらを動かす ④前回仮説は当たったか</p>
+      <p class="kv"><span class="k">出力</span>一言の指針 / 仮説と予測を台帳へ / kill・success・scale 判定（人間報告）</p>
+      <p class="kv"><span class="k">guardrail</span>数値だけ追わない / 1 サイクルで全部ひっくり返さない（thrash 防止）</p>
+    </div>
+
+    <div class="scard s1">
+      <div class="htop"><h3>#1 アカウント戦略</h3><span class="badge mand">mandate 確定</span></div>
+      <p class="kv"><span class="k">役割</span>#0 の指針を運用レベルに翻訳する中間層。#2/#3 が実行できる施策に落とす。</p>
+      <p class="kv"><span class="k">問い</span>①運用のどこを動かす（#2/#3 比率・層の絞り広げ・時間/フォーマット）②ファネルのどこが詰まる（TOFU/MOFU/BOFU）③集客フェーズか刈り取りフェーズか</p>
+      <p class="kv"><span class="k">出力</span>#2/#3 への施策指示「何を・どの比率で・どの層を」/ 意図を台帳へ</p>
+      <p class="kv"><span class="k">guardrail</span>一貫性を壊す急旋回をしない / <b>表現の中身(How)までは縛らない</b>（制約フリー保持）</p>
+    </div>
+
+    <div class="scard s2">
+      <div class="htop"><h3>#2 集客コンテンツ生成</h3><span class="badge mand">mandate 確定</span></div>
+      <p class="kv"><span class="k">役割</span>集客用（Reel/カルーセル）を生成・投稿。目的 = Imp 最大化 + 狙った層をページへ送客。</p>
+      <p class="kv"><span class="k">毎発火</span>過去 eval から仮説 → Hook/Body/CTA 設計（CTA リーチ増幅型中心）→ 生成→投稿 → eval/verdict 書き戻し</p>
+      <p class="kv"><span class="k">guardrail</span><b>集客とアフィ送客を混同しない</b> / Playbook は参照に留め、作れるものに自分を縛らない</p>
+    </div>
+
+    <div class="scard s3">
+      <div class="htop"><h3>#3 アフィ送客コンテンツ生成</h3><span class="badge mand">mandate 確定</span></div>
+      <p class="kv"><span class="k">役割</span>アフィ訴求特化（Stories/カルーセル/Reel）。既存+#2新規をファネルへ（プロフ→リンク→会員登録）。</p>
+      <p class="kv"><span class="k">毎発火</span>「クリック→CV」歩留まりから仮説 → #2 で集めた層の痛みに訴求接続（CTA プロフ誘導型）→ 生成→投稿→照合</p>
+      <p class="kv"><span class="k">guardrail</span><b>温まってない層に押し売りしてフォロワーを焼かない</b>（ファネル順序）/ 頻度濃度は #0/#1 のフェーズ判断に従う</p>
+    </div>
+
+    <div class="scard s4">
+      <div class="htop"><h3>#4 データ分析（データ契約）</h3><span class="badge lock">LOCKED 確定</span></div>
+      <p class="kv"><span class="k">役割</span>#0–#3 のデータを整形。<b>eval/bottleneck/verdict を DB に書き戻す</b>のも仕事 = 自走 PDCA メモリ。</p>
+      <p class="kv"><span class="k">契約</span>社内 IG Performance DB スキーマ採用。口座×日サマリ（率+視聴層属性）/ 投稿単位（metrics+本体+型分類+eval）/ 共通語彙（Hook4型・CTA5型・TOFU/MOFU/BOFU）</p>
+      <p class="kv"><span class="k">二層</span>上流 = DB 自動 / CV・売上 = 手動ドロップ</p>
+      <p class="kv"><span class="k">残課題</span>アトリビューション seam（IGクリック→ASP click→CV を投稿/期間に紐付ける整形）</p>
+    </div>
+
+    <div class="scard s5">
+      <div class="htop"><h3>#5 制約・決め事・ルール</h3><span class="badge lock">LOCKED — 絶対厳守</span></div>
+      <p class="kv"><span class="k">方針</span>今は値を決めず<b>型（スロット）だけ確定</b>。実値は後で Team。spend上限 / cadence / 投稿頻度 = TBD。</p>
+      <p class="kv"><span class="k">ツール</span>投稿=社内 Post Tracker / 生成=Fal.ai / 分析=Gemini / メモリ=Git Repo / 数値=DB+手動ドロップ</p>
+      <p class="kv"><span class="k">機械breaker</span>客観・binary のみ（BAN / spend 上限）→ 自動停止+報告。reach/フォロワー異常は固定閾値にせず AI 自走判断（崖 vs じわ下げ、warmup 乱高下を崖と誤認しない）</p>
+      <p class="kv"><span class="k">break-glass</span>最終判断・再開・強制停止は報告を受けた人間が握る</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLUMBING -->
+<section>
+  <div class="section-title"><span class="mark" style="background:var(--green)"></span><h2>5. 配管 feasibility（投稿側）</h2></div>
+  <div class="cards c3" style="margin-top:4px">
+    <div class="card green">
+      <span class="label">投稿 = GREEN</span>
+      <h3>最難関がインフラ側で解決済み</h3>
+      <ul>
+        <li>Post Tracker に行 → 行単位 Access Token で設定時刻に API 自動投稿</li>
+        <li>Session は動画ドラフトリンクをセルに書くだけ → headless 完全対応</li>
+      </ul>
+    </div>
+    <div class="card orange">
+      <span class="label">一回限りの人間 setup</span>
+      <h3>発火前</h3>
+      <ul>
+        <li>新規 IG 垢作成</li>
+        <li>API Access Token 発行</li>
+        <li>Tracker 行プロビジョン</li>
+      </ul>
+    </div>
+    <div class="card slate">
+      <span class="label">要構築</span>
+      <h3>動画生成 + ホスティング</h3>
+      <ul>
+        <li>Fal.ai API で生成 → リンク化 → 投稿キュー投入</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- RISKS -->
+<section>
+  <div class="section-title"><span class="mark" style="background:var(--red)"></span><h2>6. 残ギャップ / リスク（severity 順）</h2></div>
+  <div class="risks">
+    <div class="risk r1"><div class="sev">1</div><div class="rt"><b>CV / 売上の読み戻し = 手動 seam。</b> ASP に API がなく各サイクル発火前に人間が手動ドロップ。閉ループは成立するが、忘れると CV 信号が止まる → 運用規律と cadence 同期が前提。</div></div>
+    <div class="risk"><div class="sev">2</div><div class="rt"><b>headless cron での MCP auth 生存性（未検証）。</b> 対話認証ツールは無人で落ちる可能性 → 既存 IG 引きで代替検討。</div></div>
+    <div class="risk"><div class="sev">3</div><div class="rt"><b>コールド新規垢の 1 ヶ月 reach。</b> 売上を主指標にしない理由そのもの。</div></div>
+    <div class="risk"><div class="sev">4</div><div class="rt"><b>動画生成 + ホスティング pipeline 未構築。</b></div></div>
+    <div class="risk"><div class="sev">5</div><div class="rt"><b>コンプラ blast radius。</b> 新規垢ゆえ equity リスクは低い。</div></div>
+  </div>
+</section>
+
+<!-- SETUP CHECKLIST -->
+<section>
+  <div class="section-title"><span class="mark" style="background:var(--orange)"></span><h2>7. 初期セットアップ要件（発火前 — 担当割り当て必須）</h2></div>
+  <div class="checks">
+    <div class="chk"><div class="ct">アカウント準備</div>新規 IG 垢作成 + API Access Token 発行<br><span class="owner">担当: TBD</span></div>
+    <div class="chk"><div class="ct">Git 新規 Repo + 構造</div>cycles/（log）・ledger/（仮説/予測/実測/学び）・mandate/（本設計）・data-refs/（DB/Tracker 参照）<br><span class="owner">担当: TBD</span></div>
+    <div class="chk"><div class="ct">自動投稿の接続</div>Post Tracker に新規垢行をプロビジョン → API 自動投稿が走る状態に<br><span class="owner">担当: TBD</span></div>
+    <div class="chk"><div class="ct">発火日 + 担当者</div>cadence と整合 + 各タスク・CV ドロップ・監視の担当<br><span class="owner">担当: TBD</span></div>
+    <div class="chk"><div class="ct">Team 合意</div>垢の所有・ログイン管理・責任の所在<br><span class="owner">担当: TBD</span></div>
+  </div>
+</section>
+
+<!-- PDCA LOG -->
+<section>
+  <div class="section-title"><span class="mark"></span><h2>8. PDCA ログ</h2></div>
+  <div class="log">
+    <div class="ev"><b>2026-06-30 — 実験設計開始。</b> 位置づけ=「v5 を根本から疑う完全自走 probe」確定 / 指標構造（主=上流ファネル, 副=売上 directional）合意 / 新規コールド垢・制約フリー方針 / D1=タイズ確定 / 投稿配管 GREEN 確認。</div>
+    <div class="ev"><b>2026-06-30 — CV 読み戻し確定。</b> ASP API なし → 発火前に人間が手動ドロップ。二層ループ（上流自動 + CV 手動 ground truth）確定。</div>
+    <div class="ev"><b>2026-06-30 — 6 セクターモデルに再編。</b> #5・#4 をハード固め、#0–#3 は mandate のみ（制約フリー自走の thesis 保持）。</div>
+    <div class="ev"><b>2026-06-30 — #5 を「値でなく型を確定」方針に。</b> 型スロット + ツール一覧 + サーキットブレーカー（BAN/spend のみ機械化）。コンプラは削除。</div>
+    <div class="ev"><b>2026-06-30 — #4 データ契約確定。</b> 社内 IG Performance DB スキーマ採用。eval 列は Session 自身が毎サイクル生成・書き戻す。残課題 = CV↔投稿 アトリビューション整形のみ。</div>
+    <div class="ev"><b>2026-06-30 — 骨格完成。</b> #0–#3 mandate 全確定、6 セクター骨格が一通り完成。</div>
+  </div>
+</section>
+
+<footer>
+  V5 完全自走実験 — PDCA 記録 / 実験チャーター ・ Team 共有用 ・ 最終更新 2026-06-30 ・ 内部システム ID・認証情報は本共有版から除去済み。
+</footer>
+
+</div>
+</body>
+</html>
